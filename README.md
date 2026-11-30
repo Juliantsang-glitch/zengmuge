@@ -5,8 +5,8 @@
 
 ## Structure
 - `task1/`：任务1相关文件
-- `task2/`：任务2相关文件
-- `task3/`：任务3相关文件
+- `task2/`：任务2相关文件（维护中）
+- `task3/`：任务3相关文件（维护中）
 - `AI_Chat_Records.md`：AI对话记录汇总文档
 
 ## Rules
