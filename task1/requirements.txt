@@ -1,5 +1,0 @@
-pip install pymupdf requests
-pip install requests
-
-##powershell
-$env:DASHSCOPE_API_KEY="my api key"
