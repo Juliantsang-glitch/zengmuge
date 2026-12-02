@@ -1,0 +1,2 @@
+pip install pandas numpy scikit-learn
+pip install matplotlib scikit-learn xgboost

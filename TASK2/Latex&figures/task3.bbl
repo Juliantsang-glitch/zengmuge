@@ -1,0 +1,39 @@
+\begin{thebibliography}{4}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Heidenreich et~al.(2022)Heidenreich, Bozkurt, Aguilar,
+  et~al.]{heidenreich2022guideline}
+Paul~A. Heidenreich, Biykem Bozkurt, David Aguilar, et~al.
+\newblock 2022 aha/acc/hfsa guideline for the management of heart failure.
+\newblock \emph{Circulation}, 145\penalty0 (18):\penalty0 e895--e1032, 2022.
+\newblock \doi{10.1161/CIR.0000000000001063}.
+
+\bibitem[McDonagh et~al.(2021)McDonagh, Metra, Adamo, et~al.]{mcdonagh2021esc}
+Theresa~A. McDonagh, Marco Metra, Marianna Adamo, et~al.
+\newblock 2021 esc guidelines for the diagnosis and treatment of acute and
+  chronic heart failure.
+\newblock \emph{European Heart Journal}, 42\penalty0 (36):\penalty0 3599--3726,
+  2021.
+\newblock \doi{10.1093/eurheartj/ehab368}.
+
+\bibitem[Chicco and Jurman(2020)]{chicco2020}
+Davide Chicco and Giuseppe Jurman.
+\newblock Machine learning can predict survival of patients with heart failure
+  from serum creatinine and ejection fraction alone.
+\newblock \emph{BMC Medical Informatics and Decision Making}, 20\penalty0
+  (1):\penalty0 16, 2020.
+\newblock \doi{10.1186/s12911-020-1023-5}.
+
+\bibitem[Repository(2020)]{uci_heart_failure}
+UCI Machine~Learning Repository.
+\newblock Heart failure clinical records.
+\newblock 2020.
+\newblock \doi{10.24432/C5Z89R}.
+\newblock URL
+  \url{https://archive.ics.uci.edu/dataset/519/heart+failure+clinical+records}.
+
+\end{thebibliography}

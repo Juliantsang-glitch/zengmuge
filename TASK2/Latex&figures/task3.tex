@@ -1,0 +1,833 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{natbib}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{float}
+
+\geometry{
+left=2.5cm,
+right=2.5cm,
+top=2.5cm,
+bottom=2.5cm,
+}
+\setstretch{1.5}
+
+\title{
+\textbf{
+Machine Learning-Based Prediction of Mortality
+Events in Patients With Heart Failure:
+Feature Importance Analysis and Model Comparison
+}
+}
+\author{Muge Zeng}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Abstract}
+
+\noindent
+\textbf{Background:}
+Heart failure is a major cardiovascular condition
+associated with substantial morbidity and mortality.
+Clinical indicators obtained from routine medical
+records may provide valuable information for assessing
+the prognosis of patients with heart failure.
+Machine learning techniques offer opportunities to
+identify important clinical features and develop
+predictive models for mortality-related outcomes.
+
+\vspace{0.3cm}
+
+\noindent
+\textbf{Objective:}
+This study aimed to identify important clinical
+predictors associated with mortality events in patients
+with heart failure and to develop and compare
+machine learning models for mortality-event prediction.
+
+\vspace{0.3cm}
+
+\noindent
+\textbf{Methods:}
+Methods: A publicly available dataset containing 299 patients with heart failure was analyzed. After data preprocessing and exploratory correlation analysis, a tree-based feature importance method was applied to identify the most influential clinical predictors. Logistic Regression and Extreme Gradient Boosting (XGBoost) were subsequently developed as predictive models. The dataset was divided into a training set of 210 patients, a validation set of 45 patients, and an independent test set of 44 patients. The validation set was used for model selection and evaluation during model development, while the test set was reserved for final performance assessment. Model performance was evaluated using accuracy, precision, recall, F1-score, and the area under the receiver operating characteristic curve (AUC).
+
+\vspace{0.3cm}
+
+\noindent
+\textbf{Results:}
+The preliminary feature importance analysis identified serum creatinine, ejection fraction, and age as the three most important predictors, with mean permutation importance values of 0.091986, 0.091214, and 0.040175, respectively. In the independent test set, XGBoost achieved an accuracy of 0.7273, an F1-score of 0.6250, and an AUC of 0.7952, outperforming Logistic Regression, which achieved corresponding values of 0.7045, 0.5185, and 0.7476. XGBoost also demonstrated a higher recall (0.7143 vs. 0.5000).
+
+\vspace{0.3cm}
+
+\noindent
+\textbf{Conclusions:}
+Serum creatinine, ejection fraction, and age emerged
+as important features in the preliminary analysis
+of mortality events among patients with heart failure.
+The comparison of Logistic Regression and XGBoost
+may provide further insight into the predictive value
+of conventional statistical learning and tree-based
+ensemble methods. Further validation using larger
+and independent patient cohorts is necessary before
+clinical application.
+
+\vspace{0.3cm}
+
+\noindent
+\textbf{Keywords:}
+Heart failure; Machine learning; Mortality prediction;
+Feature importance; Logistic Regression; XGBoost;
+Clinical data analysis.
+
+
+\section{Introduction}
+
+\hspace{0.65em}
+
+Heart failure (HF) is a complex clinical syndrome
+characterized by structural or functional abnormalities
+of the heart that result in impaired ventricular filling
+or blood ejection. It remains one of the major causes
+of morbidity and mortality worldwide and represents
+a substantial burden on healthcare systems.
+Despite advances in diagnosis and treatment,
+the prognosis of patients with heart failure remains
+highly variable. Therefore, the identification of
+clinical indicators associated with adverse outcomes
+and the development of reliable predictive models
+are important for improving risk assessment and
+supporting clinical decision-making.
+
+Clinical measurements obtained from routine medical
+records provide valuable information about the
+physiological condition of patients with heart failure.
+Among these indicators, left ventricular ejection
+fraction (EF) is widely used to assess cardiac
+systolic function and plays an important role in
+the classification and management of heart failure.
+According to the 2022 AHA/ACC/HFSA guideline,
+left ventricular ejection fraction is a major criterion
+for distinguishing different heart failure phenotypes
+\citep{heidenreich2022guideline}.
+In addition, renal dysfunction is frequently observed
+in patients with heart failure. The interaction between
+cardiac and renal function may contribute to disease
+progression and adverse clinical outcomes.
+Serum creatinine, as a commonly measured indicator
+of renal function, is therefore an important clinical
+variable in the assessment of these patients
+\citep{mcdonagh2021esc}.
+Age may also influence prognosis through
+age-related physiological changes and the increased
+burden of comorbidities.
+
+In recent years, machine learning has attracted
+increasing attention in medical research because
+of its ability to identify complex patterns in
+clinical datasets and construct predictive models.
+Chicco and Jurman \citep{chicco2020} investigated
+a dataset of 299 patients with heart failure and
+demonstrated the predictive relevance of serum
+creatinine and ejection fraction. Their study also
+identified age as an important feature in the
+feature-ranking analysis. These findings suggest
+that routinely collected clinical variables may
+contain useful information for mortality-related
+prediction. However, different machine learning
+algorithms may capture different relationships
+between clinical features and patient outcomes.
+In particular, Logistic Regression provides a
+relatively interpretable statistical learning approach,
+whereas tree-based ensemble methods such as
+Extreme Gradient Boosting (XGBoost) can model
+potentially nonlinear relationships and interactions
+among predictors.
+
+In this study, we aimed to investigate the
+relationships between clinical indicators and
+mortality events in patients with heart failure,
+identify the most influential predictive features,
+and compare the predictive performance of
+Logistic Regression and XGBoost. First, data
+preprocessing and correlation analysis were
+performed to examine the clinical dataset.
+A tree-based feature importance method was
+then applied to rank the clinical predictors.
+Subsequently, the two predictive models were
+developed and tested with certain data sets.
+Model performance was assessed using accuracy,
+precision, recall, F1-score, and the area under
+the receiver operating characteristic curve (AUC).
+Through this approach, the study seeks to provide
+an exploratory comparison of machine learning
+methods for mortality-event prediction in patients
+with heart failure.
+
+The overall research framework is illustrated in
+Figure~\ref{fig:research_workflow}, which summarizes
+the main stages of data processing, exploratory analysis,
+model development, evaluation, and individual prediction.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.7\textwidth]
+	{research_workflow.png}
+	\caption{
+		Overall workflow of the heart failure mortality
+		prediction study, including clinical data preprocessing,
+		exploratory correlation analysis, feature importance
+		analysis, predictive model development, model validation
+		and comparison, and individual prediction.
+	}
+	\label{fig:research_workflow}
+\end{figure}
+
+\section{Materials and Methods}
+
+\subsection{Dataset and Study Population}
+
+This study was conducted using the publicly available
+Heart Failure Clinical Records Dataset obtained from
+the University of California Irvine (UCI) Machine
+Learning Repository \citep{uci_heart_failure}.
+The dataset contains clinical records of 299 patients
+with heart failure collected during their follow-up
+period.
+
+Each patient record includes demographic information,
+clinical measurements, and medical history.
+The original dataset contains 13 variables, including
+11 clinical predictors, follow-up time, and the
+mortality outcome.
+
+In the present study, 11 clinical variables were
+selected as candidate predictors: age, anaemia,
+creatinine phosphokinase, diabetes, ejection fraction,
+high blood pressure, platelets, serum creatinine,
+serum sodium, sex, and smoking status.
+The follow-up time variable was not included as
+a predictor in the classification models.
+
+The outcome variable was DEATH\_EVENT, which
+indicates whether a patient died during the observed
+follow-up period. It was encoded as a binary variable,
+where 1 represented a death event and 0 represented
+survival during the observation period.
+
+\subsection{Data Preprocessing}
+
+Before model development, data preprocessing was
+performed to improve data consistency and ensure
+the reliability of subsequent analyses.
+
+First, variable names were standardized to maintain
+consistent naming conventions across the dataset.
+Missing values were examined for each variable,
+and the number and proportion of missing observations
+were recorded.
+
+For continuous variables, missing values were handled
+and no missing values were identified in the
+analyzed dataset; therefore, no imputation
+was required.
+Binary variables and the outcome variable were not
+automatically imputed without additional verification.
+
+Second, clinical reference ranges were used to
+identify potentially abnormal observations.
+The variables examined included ejection fraction,
+platelet count, serum creatinine, and serum sodium.
+For serum creatinine, sex-specific reference ranges
+were considered.
+
+Observations outside the selected reference ranges
+were flagged for further inspection rather than
+automatically removed or replaced. This distinction
+was important because clinically abnormal values
+may represent genuine pathological conditions
+in patients with heart failure rather than data-entry
+errors.
+
+In addition, data validity checks were performed
+to identify implausible values, invalid binary
+encodings, and potential data-entry errors.
+
+Finally, continuous clinical variables were
+standardized using the Z-score transformation:
+
+\begin{equation}
+	z_{ij} =
+	\frac{x_{ij}-\mu_j}{\sigma_j},
+\end{equation}
+
+where $x_{ij}$ represents the original value of
+feature $j$ for patient $i$, $\mu_j$ is the mean
+of feature $j$, and $\sigma_j$ is its standard
+deviation.
+
+Binary variables were retained in their original
+0/1 representation. The standardized dataset
+was subsequently used for predictive model
+development.
+
+To prevent information leakage, preprocessing parameters were estimated exclusively from the training set. Specifically, the means and standard deviations used for Z-score standardization were calculated using the 210 training observations. The same parameters were then applied to transform the validation set and the independent test set. No information from the validation or test sets was used to estimate these preprocessing parameters.
+
+\subsection{Correlation Analysis}
+
+Exploratory correlation analysis was performed
+to investigate the relationships among clinical
+variables and the mortality outcome.
+
+The Pearson correlation coefficient was calculated
+for pairs of variables to quantify the strength and
+direction of their linear associations.
+
+For two variables $X$ and $Y$, the Pearson
+correlation coefficient is defined as:
+
+\begin{equation}
+	r_{XY} =
+	\frac{
+		\sum_{i=1}^{n}(x_i-\bar{x})(y_i-\bar{y})
+	}{
+		\sqrt{
+			\sum_{i=1}^{n}(x_i-\bar{x})^2
+			\sum_{i=1}^{n}(y_i-\bar{y})^2
+		}
+	}.
+\end{equation}
+
+The resulting correlation coefficients were
+visualized using a heatmap, in which positive
+and negative correlations were represented
+by different color intensities.
+
+The analysis was conducted to provide an
+overview of the relationships among clinical
+features and to identify potential associations
+with mortality events. These correlations were
+considered exploratory and were not interpreted
+as evidence of causal relationships.
+
+\subsection{Feature Importance Analysis}
+
+To identify the clinical variables most relevant
+to mortality-event prediction, a tree-based
+feature importance analysis was conducted.
+
+A Random Forest
+classifier was employed to capture potential
+nonlinear relationships between clinical features
+and the mortality outcome.
+
+Feature importance was further evaluated using
+the permutation importance method.
+For each feature, its values were randomly
+permuted while the remaining features were
+kept unchanged. The decrease in model
+performance after permutation was used to
+quantify the contribution of that feature.
+
+The permutation importance of feature $j$
+was calculated as:
+
+\begin{equation}
+	I_j =
+	S_{\mathrm{baseline}} -
+	\frac{1}{K}
+	\sum_{k=1}^{K} S_{j,k},
+\end{equation}
+
+where $S_{\mathrm{baseline}}$ represents the
+baseline model score, $S_{j,k}$ represents
+the model score after the $k$-th permutation
+of feature $j$, and $K$ denotes the number
+of permutation repetitions.
+
+The analysis was performed on both the
+original unscaled data and the standardized
+data to examine whether feature rankings
+were affected by feature scaling.
+
+The features were ranked according to their
+mean permutation importance values, and
+the three highest-ranked features were selected
+for further clinical interpretation.
+
+\subsection{Machine Learning Model Development}
+
+Two machine learning algorithms were developed
+to predict mortality events in patients with
+heart failure: Logistic Regression and Extreme
+Gradient Boosting (XGBoost).
+
+Logistic Regression was selected as a conventional
+statistical learning model because of its relatively
+simple structure and interpretability.
+The probability of a mortality event was estimated
+using the logistic function:
+
+\begin{equation}
+	P(Y=1 \mid X) =
+	\frac{1}{
+		1+\exp[-(\beta_0+\sum_{j=1}^{p}\beta_j X_j)]
+	},
+\end{equation}
+
+where $Y$ represents the mortality outcome,
+$X_j$ represents the $j$-th clinical predictor,
+$\beta_j$ denotes its corresponding regression
+coefficient, and $\beta_0$ is the intercept.
+
+XGBoost was selected as a tree-based ensemble
+learning algorithm. It constructs an ensemble
+of decision trees sequentially, with each
+additional tree contributing to the optimization
+of the objective function. This approach allows
+the model to capture nonlinear relationships
+and potential interactions among clinical
+predictors.
+
+The complete dataset containing 299 patients was divided into three subsets: a training set of 210 patients, a validation set of 45 patients, and an independent test set of 44 patients. Stratified sampling was applied to maintain approximately similar proportions of mortality events across the three subsets.
+
+The training set was used to fit the Logistic Regression and XGBoost models. The validation set was used to assess model performance during development and support model selection. This three-way data splitting strategy allowed model development and validation to be conducted separately from the final evaluation.
+
+The independent test set was excluded from model training and model selection. It was reserved for the final evaluation of the selected models, providing an independent assessment of their predictive performance.
+
+\subsection{Model Evaluation}
+
+The predictive performance of the two models
+was evaluated using five classification metrics:
+accuracy, precision, recall, F1-score, and the
+area under the receiver operating characteristic
+curve (AUC).
+
+Accuracy measures the proportion of correctly
+classified observations:
+
+\begin{equation}
+	Accuracy =
+	\frac{TP+TN}{TP+TN+FP+FN}.
+\end{equation}
+
+Precision represents the proportion of correctly
+identified mortality events among all predicted
+positive cases:
+
+\begin{equation}
+	Precision =
+	\frac{TP}{TP+FP}.
+\end{equation}
+
+Recall measures the proportion of actual
+mortality events correctly identified by the model:
+
+\begin{equation}
+	Recall =
+	\frac{TP}{TP+FN}.
+\end{equation}
+
+The F1-score is the harmonic mean of precision
+and recall:
+
+\begin{equation}
+	F_1 =
+	2 \times
+	\frac{Precision \times Recall}
+	{Precision+Recall}.
+\end{equation}
+
+The receiver operating characteristic (ROC)
+curve was constructed by plotting the true
+positive rate against the false positive rate
+at different classification thresholds.
+The area under the ROC curve (AUC) was
+calculated to evaluate the model's ability
+to distinguish between patients with and
+without observed mortality events.
+
+The validation set was used to assess the predictive performance of the models during development. After model selection, the selected models were evaluated on the independent test set of 44 patients. Accuracy, precision, recall, F1-score, and AUC were calculated based on the test predictions. The test set was not used for model training or model selection, ensuring that the final performance evaluation remained independent of the development process.
+
+All statistical analyses and machine learning
+procedures were implemented using Python
+3.12.10 and the following libraries:
+pandas numpy scikit-learn matplotlib scikit-learn xgboost.
+
+\section{Results}
+
+\subsection{Correlation Analysis}
+
+The correlation heatmap was generated to
+investigate the relationships among the
+clinical predictors and the mortality outcome.
+
+As shown in Figure~\ref{fig:correlation},
+Age, ejection fraction and serum creatintine has the highest coefficient of association with death
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.85\textwidth]
+	{correlation_heatmap.png}
+	\caption{
+		Pearson correlation heatmap of clinical
+		variables and the mortality outcome.
+	}
+	\label{fig:correlation}
+\end{figure}
+
+\subsection{Feature Importance Analysis}
+
+The tree-based feature importance analysis
+was conducted to identify the clinical
+variables contributing most strongly to
+mortality-event prediction.
+
+The permutation importance results showed
+that serum creatinine had the highest
+importance, with a mean value of 0.091986
+and a standard deviation of 0.032563.
+
+Ejection fraction ranked second, with a mean
+importance of 0.091214 and a standard
+deviation of 0.043908.
+Age ranked third, with a mean importance
+of 0.040175 and a standard deviation
+of 0.027640.
+
+These results indicated that serum creatinine,
+ejection fraction, and age were the three
+most influential features in the preliminary
+tree-based analysis.
+
+The feature importance rankings obtained from the original and standardized datasets were identical, as presented in Table~\ref{tab:perm_importance_compare}. The corresponding importance values also showed only minor differences, suggesting that feature scaling had little influence on the Random Forest results in this analysis.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Permutation importance comparison between raw and standardized datasets}
+	\label{tab:perm_importance_compare}
+	\small
+	\begin{tabular}{lcccc}
+		\hline
+		Feature & Raw\_Importance & Standardized\_Importance & Raw\_Rank & Standardized\_Rank \\
+		\hline
+		serum\_creatinine          & 0.09199  & 0.09238  & 1  & 1  \\
+		ejection\_fraction         & 0.09121  & 0.09125  & 2  & 2  \\
+		age                        & 0.04017  & 0.04016  & 3  & 3  \\
+		serum\_sodium              & 0.00432  & 0.00421  & 4  & 4  \\
+		creatinine\_phosphokinase  & 0.00360  & 0.00378  & 5  & 5  \\
+		high\_blood\_pressure      & 0.00114  & 0.00133  & 6  & 6  \\
+		sex                        & 0.00080  & 0.00086  & 7  & 7  \\
+		smoking                    & 0.00020  & 0.00035  & 8  & 8  \\
+		diabetes                   & -0.00209 & -0.00231 & 9  & 9  \\
+		anaemia                    & -0.00340 & -0.00338 & 10 & 10 \\
+		platelets                  & -0.00508 & -0.00508 & 11 & 11 \\
+		\hline
+	\end{tabular}
+\end{table}
+
+The feature importance results are presented
+in Table~\ref{tab:perm_importance}.
+
+\begin{table}[H]
+	\centering
+	\caption{Permutation importance of clinical predictors in the tree-based model.}
+	\begin{tabular}{lccc}
+		\toprule
+		Feature & Importance\_Mean & Importance\_Std & Rank \\
+		\midrule
+		serum\_creatinine & 0.091986441 & 0.032563008 & 1 \\
+		ejection\_fraction & 0.091213614 & 0.043907613 & 2 \\
+		age & 0.040174788 & 0.027639653 & 3 \\
+		serum\_sodium & 0.004321386 & 0.015251017 & 4 \\
+		creatinine\_phosphokinase & 0.003603697 & 0.011562955 & 5 \\
+		high\_blood\_pressure & 0.001140863 & 0.006494418 & 6 \\
+		sex & 0.00079646 & 0.004501447 & 7 \\
+		smoking & 0.000194615 & 0.004131388 & 8 \\
+		diabetes & -0.002086159 & 0.004413332 & 9 \\
+		anaemia & -0.00339939 & 0.008471434 & 10 \\
+		platelets & -0.005078646 & 0.010723283 & 11 \\
+		\bottomrule
+	\end{tabular}
+	\label{tab:perm_importance}
+\end{table}
+
+
+\subsection{Comparison of Model Performance}
+
+The classification performance of Logistic Regression and
+XGBoost was evaluated using the independent test set.
+Five evaluation metrics, including accuracy, precision,
+recall, F1-score, and AUC, were calculated for both models.
+
+The overall performance comparison is presented in
+Table~\ref{tab:model_performance}.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Model performance comparison on test set}
+	\begin{tabular}{lccccc}
+		\toprule
+		Model & Accuracy & Precision & Recall & F1\_score & AUC \\
+		\midrule
+		Logistic Regression & 0.7045 & 0.5385 & 0.5000 & 0.5185 & 0.7476 \\
+		XGBoost & 0.7273 & 0.5556 & 0.7143 & 0.6250 & 0.7952 \\
+		\bottomrule
+	\end{tabular}
+	\label{tab:model_performance}
+\end{table}
+
+The results provide a quantitative comparison of the two
+classification algorithms. Accuracy reflects their overall
+classification correctness, while precision and recall provide
+additional information about their performance in identifying
+mortality events. The F1-score summarizes the balance between
+precision and recall. The AUC further evaluates the overall
+discriminative ability of each model.
+
+To further investigate the classification results, confusion
+matrices were generated for both Logistic Regression and
+XGBoost using the independent test set.
+
+The confusion matrix of Logistic Regression is shown in
+Table~\ref{tab:cm_lr}. It illustrates the numbers
+of correctly and incorrectly classified patients, including
+true positives, true negatives, false positives, and false
+negatives.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Confusion matrix of Logistic Regression}
+	\begin{tabular}{ccc}
+		\toprule
+		& Predicted Negative & Predicted Positive \\
+		\midrule
+		Actual Negative & 24 & 6 \\
+		Actual Positive & 7 & 7 \\
+		\bottomrule
+	\end{tabular}
+	\label{tab:cm_lr}
+\end{table}
+
+Similarly, the confusion matrix of XGBoost is presented in
+Table~\ref{tab:cm_xgb}.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Confusion matrix of XGBoost}
+	\begin{tabular}{ccc}
+		\toprule
+		& Predicted Negative & Predicted Positive \\
+		\midrule
+		Actual Negative & 22 & 8 \\
+		Actual Positive & 4 & 10 \\
+		\bottomrule
+	\end{tabular}
+	\label{tab:cm_xgb}
+\end{table}
+
+By comparing the two confusion matrices, the differences
+between the models in identifying mortality events and
+correctly classifying surviving patients can be examined.
+In particular, false negatives represent patients who
+experienced mortality events but were predicted as
+survivors, whereas false positives represent surviving
+patients who were incorrectly predicted as having
+mortality events.
+
+The receiver operating characteristic (ROC) curves of
+Logistic Regression and XGBoost are presented in
+Figure~\ref{fig:roc}.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.8\textwidth]
+	{ROC_comparison.png}
+	\caption{
+		Receiver operating characteristic (ROC)
+		curves of Logistic Regression and XGBoost.
+	}
+	\label{fig:roc}
+\end{figure}
+
+
+The ROC curve illustrates the relationship between the
+true positive rate and the false positive rate at different
+classification thresholds. A larger area under the curve
+indicates better discriminative performance.
+
+The AUC values of Logistic Regression and XGBoost were
+0.7476 and 0.7952, respectively. These results provide
+a complementary assessment of the models' ability to
+distinguish between patients with and without recorded
+mortality events.
+
+\section{Discussion}
+
+\subsection{Principal Findings}
+
+This study investigated the relationship between clinical
+characteristics and mortality events in patients with heart
+failure using exploratory data analysis and machine learning
+methods. Based on the Heart Failure Clinical Records dataset,
+a series of analyses were conducted, including correlation
+analysis, feature importance evaluation, and the development
+of two classification models: Logistic Regression and
+Extreme Gradient Boosting (XGBoost).
+
+The feature importance analysis identified serum creatinine,
+ejection fraction, and age as the three most important
+predictors in the tree-based model. Their corresponding
+permutation importance scores were 0.091986, 0.091214,
+and 0.040175, respectively. These findings suggest that
+renal function, cardiac function, and age-related
+characteristics contributed substantially to the predictive
+performance of the model.
+
+In particular, serum creatinine and ejection fraction
+showed relatively high importance scores compared with
+the other clinical predictors. This observation is
+consistent with the clinical relevance of renal function
+and cardiac function in patients with heart failure.
+However, feature importance scores represent the
+contribution of variables to model prediction rather than
+their causal effects or independent clinical risk estimates.
+
+\subsection{Comparison of Machine Learning Models}
+
+Two classification algorithms, Logistic Regression and
+XGBoost, were developed and evaluated in this study.
+The experimental results provided a comparison between
+a conventional statistical classification method and
+a tree-based ensemble learning method.
+
+In the previous model evaluation, Logistic Regression
+achieved an AUC of 0.7476 and an F1-score of 0.5185,
+whereas XGBoost achieved an AUC of 0.7952 and an
+F1-score of 0.6250. These results indicate that XGBoost
+showed better overall discriminative performance and
+a better balance between precision and recall in the
+reported experiment.
+
+The confusion matrices provided further information
+about the classification outcomes of the two models,
+including correctly and incorrectly classified patients.
+Together with accuracy, precision, recall, and F1-score,
+these results allowed a more comprehensive assessment
+of their classification performance.
+
+The ROC curves also provided a threshold-independent
+comparison of the two models. The higher AUC obtained
+by XGBoost suggests that it was better able to distinguish
+between patients with and without recorded mortality
+events in this dataset.
+
+Nevertheless, Logistic Regression remains valuable
+because of its relatively simple structure and
+interpretability. Therefore, model selection should
+consider not only predictive performance but also
+interpretability and the intended application.
+
+\subsection{Clinical Implications}
+
+The identification of serum creatinine, ejection fraction,
+and age as important predictive features highlights
+the potential value of combining renal function,
+cardiac function, and demographic information when
+evaluating mortality-related outcomes in patients
+with heart failure.
+
+Furthermore, the developed classification models
+can estimate the probability of a recorded mortality
+event based on a patient's clinical characteristics.
+Such probability estimates may provide supplementary
+information for exploratory risk assessment and
+support further investigation of machine learning
+methods in heart failure research.
+
+However, these models should not be regarded as
+standalone clinical decision-making tools. Their
+predictions are based on a relatively small dataset
+and require further validation before any potential
+clinical application.
+
+\subsection{Limitations and Future Work}
+
+Several limitations should be considered when
+interpreting the findings of this study.
+
+First, the dataset contained only 299 patient records.
+The relatively small sample size may limit the
+generalizability of the developed models and increase
+the uncertainty of the estimated performance metrics.
+In particular, the independent test set contained
+only 44 patients, meaning that the evaluation results
+may be sensitive to the specific data partition.
+
+Second, the analysis was based on a limited number
+of clinical predictors. Other potentially relevant
+factors, such as treatment history, disease severity,
+and additional laboratory measurements, were not
+included in the dataset. Incorporating more comprehensive
+clinical information may improve predictive performance.
+
+Third, the outcome variable represented whether a
+mortality event was recorded during the observed
+follow-up period. The present classification models
+did not explicitly account for the time to event or
+differences in follow-up duration. Therefore, their
+predictions should not be interpreted as mortality
+probabilities over a specific future time interval.
+
+Finally, the feature importance analysis reflects
+the predictive contribution of variables within the
+selected model and dataset. It does not establish
+causal relationships or demonstrate that the identified
+variables are independent risk factors.
+
+Future research could address these limitations by
+using larger and more diverse patient populations,
+incorporating additional clinical variables, and
+conducting external validation. Survival analysis
+methods could also be explored to account for
+time-to-event information and differences in
+follow-up duration.
+
+\subsection{Conclusion}
+
+In conclusion, this study demonstrated the potential
+of machine learning methods for analyzing clinical
+data and predicting mortality events among patients
+with heart failure. Serum creatinine, ejection fraction,
+and age were identified as the most important
+predictors in the tree-based feature importance analysis.
+
+Among the two classification algorithms evaluated,
+XGBoost achieved better predictive performance than
+Logistic Regression in the reported experiment,
+as reflected by its higher AUC and F1-score.
+The combination of feature importance analysis,
+classification metrics, confusion matrices, and ROC
+curves provided complementary perspectives on the
+predictive characteristics of the models.
+
+Although the results are promising, the relatively
+small dataset and limited independent test sample
+mean that further validation is necessary. Overall,
+this study provides an exploratory framework for
+applying statistical analysis and machine learning
+techniques to mortality-related prediction in
+patients with heart failure.
+
+\bibliographystyle{unsrtnat}
+\bibliography{ref1}
+\end{document}
